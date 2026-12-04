@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<script>
+/* Bulunamayan adres kaç klasör derinde olursa olsun dosyalar site kökünden gelsin (GitHub Pages proje sitesi dahil). */
+document.write('<base href="' + (location.hostname.endsWith('github.io') && location.pathname.split('/')[1] !== undefined ? '/' + location.pathname.split('/')[1] + '/' : '/') + '">');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4a45">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Kalam:wght@400;700&family=Shrikhand&display=swap">
+<link rel="stylesheet" href="assets/stil.css">
+<title>Bu kavanoz boş · Kavanoz</title>
+</head>
+<body>
+<main class="sayfa kayip" id="kayip"><h1>Bu kavanoz boş</h1><p>Aradığın sayfa rafta yok.</p><a class="dugme" href="./">Rafa dön</a></main>
+<script src="assets/kavanoz.js"></script>
+<script>document.getElementById('kayip').prepend(window.Kavanoz.kavanoz(null));</script>
+</body>
+</html>
