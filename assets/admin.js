@@ -16,7 +16,7 @@
 
   function kart(r, bekleyen) {
     const el = document.createElement('article'); el.className = 'etiket yon';
-    el.innerHTML = `<div><h3>${kac(r.ad)}</h3><p class="alt">${kac(r.tur || 'Tür yok')} · yapan: <b>${kac(r.takma_ad)}</b> · ${Math.round(r.html.length / 1000)} KB · ${new Date(r.created_at).toLocaleString('tr-TR')}</p>
+    el.innerHTML = `<div><h3>${kac(r.ad)}</h3><p class="alt">${kac(r.tur || 'Tür yok')} · yapan: <b>${kac(r.takma_ad)}</b> · ${r.boyut > 1e6 ? (r.boyut / 1e6).toFixed(1) + ' MB' : Math.round(r.boyut / 1000) + ' KB'} · ${new Date(r.created_at).toLocaleString('tr-TR')}</p>
       <p>${kac(r.aciklama)}</p><div class="yon-ac" hidden></div>
       <div class="eylem"><button class="dugme ikinci" data-e="dene" type="button">Dene</button>
       ${bekleyen ? '<button class="dugme" data-e="onayli" type="button">Onayla</button><button class="dugme ikinci" data-e="reddedildi" type="button">Reddet</button>' : '<button class="dugme ikinci" data-e="reddedildi" type="button">Yayından kaldır</button>'}</div></div>`;
@@ -25,8 +25,12 @@
       if (d.dataset.e === 'dene') {
         const k = el.querySelector('.yon-ac');
         if (!k.hidden) { k.hidden = true; k.textContent = ''; return; }
-        const f = document.createElement('iframe'); f.sandbox = 'allow-scripts allow-pointer-lock'; f.srcdoc = B.kutu(r.html); f.title = r.ad;
-        k.hidden = false; k.append(f); return;
+        d.disabled = true; d.textContent = 'Yükleniyor…';
+        try {
+          const f = document.createElement('iframe'); f.sandbox = 'allow-scripts allow-pointer-lock'; f.srcdoc = B.kutu(await B.htmlAl(token, r.id)); f.title = r.ad;
+          k.hidden = false; k.append(f);
+        } catch (err) { ileti('Oyun açılamadı: ' + err.message, 'hata'); }
+        d.disabled = false; d.textContent = 'Dene'; return;
       }
       d.disabled = true;
       try { await B.karar(token, r.id, d.dataset.e); yukle(); } catch (err) { ileti('Olmadı: ' + err.message, 'hata'); d.disabled = false; }

@@ -43,7 +43,8 @@
     },
     gonder: o => istek(T, {yontem: 'POST', govde: o, ek: {Prefer: 'return=minimal'}}),
     giris: async (eposta, sifre) => (await istek('/auth/v1/token?grant_type=password', {yontem: 'POST', govde: {email: eposta, password: sifre}})).access_token,
-    liste: (token, durum) => istek(T + '?durum=eq.' + durum + '&select=' + sec + ',durum,html&order=created_at.desc&limit=40', {token}),
+    liste: (token, durum) => istek(T + '?durum=eq.' + durum + '&select=' + sec + ',durum,boyut&order=created_at.desc&limit=40', {token}),
+    htmlAl: async (token, id) => UUID.test(id) ? (await istek(T + '?id=eq.' + id + '&select=html', {token}))[0].html : Promise.reject(new Error('Geçersiz kimlik')),
     karar: (token, id, durum) => UUID.test(id) ? istek(T + '?id=eq.' + id, {yontem: 'PATCH', govde: {durum}, token, ek: {Prefer: 'return=minimal'}}) : Promise.reject(new Error('Geçersiz kimlik'))
   };
 })();

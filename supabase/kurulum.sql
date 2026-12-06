@@ -7,9 +7,10 @@ create table if not exists public.oyun_gonderileri (
   tur        text check (char_length(tur) <= 40),
   aciklama   text not null check (char_length(aciklama) between 5 and 200),
   takma_ad   text not null check (char_length(takma_ad) between 2 and 24),
-  html       text not null check (char_length(html) between 200 and 300000),
+  html       text not null check (char_length(html) between 200 and 2000000),
   durum      text not null default 'bekliyor' check (durum in ('bekliyor','onayli','reddedildi')),
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  boyut      integer generated always as (char_length(html)) stored
 );
 
 create table if not exists public.yonetici (eposta text primary key);

@@ -10,7 +10,7 @@
     const dosya = $('dosya').files[0];
     if (!dosya) return ileti('Bir HTML dosyası seç.', 'hata');
     if (!/\.html?$/i.test(dosya.name)) return ileti('Dosya .html ile bitmeli.', 'hata');
-    if (dosya.size > 300000) return ileti('Dosya 300 KB sınırını aşıyor. Resim ve sesleri küçült.', 'hata');
+    if (dosya.size > 2000000) return ileti('Dosya 2 MB sınırını aşıyor. Resim ve sesleri küçültmeyi dene.', 'hata');
     if (Date.now() - (+localStorage.getItem('kavanoz-son') || 0) < 60000) return ileti('Bir dakika içinde ikinci oyun gönderemezsin. Biraz bekle.', 'hata');
     const html = await dosya.text();
     if (html.length < 200 || !/<(script|canvas|body|html)/i.test(html)) return ileti('Bu dosya bir oyuna benzemiyor. Tek dosyalık bir HTML oyunu seç.', 'hata');
