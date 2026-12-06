@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4a45">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Kalam:wght@400;700&family=Shrikhand&display=swap">
+<link rel="stylesheet" href="assets/stil.css">
+<title>Oyun gönder · Kavanoz</title>
+<meta name="description" content="Kendi yaptığın küçük tarayıcı oyununu Kavanoz'a gönder.">
+</head>
+<body>
+<a class="atla" href="#icerik">Forma geç</a>
+<header class="sayfa ust">
+  <a class="tabela kucuk" href="./">Kavanoz</a>
+  <a class="geri" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Rafa dön</a>
+</header>
+<main class="sayfa dar" id="icerik">
+  <h1 class="sayfabasi">Oyununu kavanoza koy</h1>
+  <p class="giris-not">Yaptığın küçük oyunu gönder. Kavanoz'un sahibi önce kendisi oynayıp bakar. Onaylarsa rafta kendi kavanozunda görünür.</p>
+  <section class="etiket"><div>
+    <form class="form" id="form" autocomplete="off">
+      <div class="alan"><label for="ad">Oyunun adı</label><input id="ad" required minlength="2" maxlength="24"></div>
+      <div class="alan"><label for="tur">Türü <small>(isteğe bağlı, örn. Bulmaca)</small></label><input id="tur" maxlength="40"></div>
+      <div class="alan"><label for="aciklama">Kısa açıklama</label><textarea id="aciklama" required minlength="5" maxlength="200" rows="3"></textarea><small>En çok 200 harf. Oyun nasıl oynanır, nedir?</small></div>
+      <div class="alan"><label for="takma">Takma adın</label><input id="takma" required minlength="2" maxlength="24"><small>Oyunun sayfasında "yapan" olarak görünür.</small></div>
+      <div class="alan"><label for="dosya">Oyun dosyası</label><input id="dosya" type="file" accept=".html,.htm,text/html" required><small>Tek bir .html dosyası, en çok 300 KB. Resim ve sesler dosyanın içine gömülü olsun.</small></div>
+      <input class="bal" id="bal" tabindex="-1" aria-hidden="true" autocomplete="off">
+      <div class="durum" id="durum" role="status" hidden></div>
+      <div class="eylem"><button class="dugme" id="gonder" type="submit">Kavanoza gönder</button></div>
+    </form>
+  </div></section>
+  <section class="notlar-kutu"><h2>Bilmen gerekenler</h2>
+    <ul class="notlar">
+      <li>Oyunun <b>sana ait</b> olmalı. Başkasının oyununu ya da korsan kod gönderme.</li>
+      <li>Oyun sitede <b>kapalı bir kutuda</b> çalışır. Siteye ya da başka oyunlara erişemez; skorların sayfa kapanınca silinebilir.</li>
+      <li>Onaylanmayan oyun yayınlanmaz. Sebep söylenmeyebilir.</li>
+      <li>Kötü niyetli, rahatsız edici ya da yanıltıcı oyunlar reddedilir.</li>
+    </ul></section>
+</main>
+<footer class="sayfa dip"><p>İndirme yok, üyelik yok. Skorların bu tarayıcıda saklanır.</p></footer>
+<script src="ayarlar.js"></script>
+<script src="assets/kavanoz.js"></script>
+<script src="assets/bulut.js"></script>
+<script src="assets/gonder.js"></script>
+</body>
+</html>

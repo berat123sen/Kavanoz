@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4a45">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Kalam:wght@400;700&family=Shrikhand&display=swap">
+<link rel="stylesheet" href="assets/stil.css">
+<meta name="robots" content="noindex">
+<title>Onay paneli · Kavanoz</title>
+</head>
+<body>
+<header class="sayfa ust">
+  <a class="tabela kucuk" href="./">Kavanoz</a>
+  <button class="dugme ikinci geri" id="cikis" type="button">Çıkış</button>
+</header>
+<main class="sayfa dar" id="icerik">
+  <h1 class="sayfabasi">Onay paneli</h1>
+  <div class="durum" id="durum" role="status" hidden></div>
+  <section class="etiket" id="girisK"><div>
+    <form class="form" id="giris">
+      <div class="alan"><label for="eposta">E-posta</label><input id="eposta" type="email" required autocomplete="username"></div>
+      <div class="alan"><label for="sifre">Şifre</label><input id="sifre" type="password" required autocomplete="current-password"></div>
+      <div class="eylem"><button class="dugme" type="submit">Giriş yap</button></div>
+    </form>
+  </div></section>
+  <div id="panel" hidden>
+    <h2 class="altbaslik">Bekleyenler <span id="sayi"></span></h2>
+    <div class="yon-liste" id="bekleyen"></div>
+    <h2 class="altbaslik">Yayındakiler</h2>
+    <div class="yon-liste" id="yayinda"></div>
+  </div>
+</main>
+<footer class="sayfa dip"><p>Yalnız sahibi için.</p></footer>
+<script src="ayarlar.js"></script>
+<script src="assets/kavanoz.js"></script>
+<script src="assets/bulut.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>

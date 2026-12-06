@@ -30,18 +30,21 @@
     </div>
     <button class="dugme ikinci kucult" id="kucult" type="button" hidden>Küçült</button>
     <div class="bilgi">
-      <section class="etiket"><div><h2>Nasıl oynanır</h2><dl id="nasil"></dl></div></section>
+      <section class="etiket" id="nasilK"><div><h2>Nasıl oynanır</h2><dl id="nasil"></dl></div></section>
+      <section class="etiket" id="hakkinda" hidden><div><h2>Hakkında</h2><p id="hakAciklama"></p><p class="yapan">Yapan: <b id="hakYapan"></b></p><p class="kutu-not">Bu oyun topluluktan geldi, onaylandıktan sonra yayınlandı. Kapalı bir kutuda çalışır; skorların sayfa kapanınca silinebilir.</p></div></section>
       <div class="yan">
-        <section class="etiket"><div><h2>Kontroller</h2><dl id="kontrol"></dl></div></section>
-        <section><h2>Kavanoz notları</h2><ul class="notlar" id="notlar"></ul></section>
+        <section class="etiket" id="kontrolK"><div><h2>Kontroller</h2><dl id="kontrol"></dl></div></section>
+        <section id="notlarK"><h2>Kavanoz notları</h2><ul class="notlar" id="notlar"></ul></section>
       </div>
     </div>
   </div>
   <div class="kayip" id="kayip" hidden><h1>Bu kavanoz boş</h1><p>Aradığın oyun rafta yok. Adres yanlış yazılmış olabilir.</p><a class="dugme" href="./">Rafa dön</a></div>
 </main>
 <footer class="sayfa dip"><p>İndirme yok, üyelik yok. Skorların bu tarayıcıda saklanır.</p></footer>
+<script src="ayarlar.js"></script>
 <script src="oyunlar.js"></script>
 <script src="assets/kavanoz.js"></script>
+<script src="assets/bulut.js"></script>
 <script src="assets/oyun.js"></script>
 </body>
 </html>

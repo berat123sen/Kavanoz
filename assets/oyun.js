@@ -1,9 +1,12 @@
-(() => {
+(async () => {
   'use strict';
   const {kavanoz, kacis} = window.Kavanoz;
   const $ = id => document.getElementById(id);
   const sorgu = new URLSearchParams(location.search), id = sorgu.get('id');
-  const o = window.OYUNLAR.find(x => x.id === id);
+  let o = window.OYUNLAR.find(x => x.id === id), html = null;
+  if (!o && id && id.startsWith('b-') && window.Bulut && window.Bulut.hazir) {
+    try { const r = await window.Bulut.tek(id.slice(2)); if (r) { o = window.Bulut.haritala(r); html = r.html; } } catch (e) {}
+  }
   if (!o) { $('kayip').hidden = false; $('kayip').prepend(kavanoz(null)); return; }
 
   const yol = `oyunlar/${encodeURIComponent(o.id)}/index.html`;
@@ -11,23 +14,33 @@
   $('oyun').hidden = false;
   $('ad').textContent = o.ad;
   $('tur').textContent = o.tur;
-  $('ayri').href = yol;
   const liste = a => a.map(([b, m]) => `<dt>${kacis(b)}</dt><dd>${kacis(m)}</dd>`).join('');
-  $('nasil').innerHTML = liste(o.nasil);
-  $('kontrol').innerHTML = liste(o.kontroller);
-  $('notlar').innerHTML = o.notlar.map(([t, m]) => `<li><b>${kacis(t)}</b>${kacis(m)}</li>`).join('');
+  if (o.bulut) {
+    /* Topluluk oyunu: kapalı kutuda çalışır, kendi nasıl-oynanır bilgisi yoktur. */
+    $('ayri').hidden = true; $('nasilK').hidden = true; $('kontrolK').hidden = true; $('notlarK').hidden = true; $('hakkinda').hidden = false;
+    $('hakAciklama').textContent = o.ozet; $('hakYapan').textContent = o.yapan;
+  } else {
+    $('ayri').href = yol;
+    $('nasil').innerHTML = liste(o.nasil);
+    $('kontrol').innerHTML = liste(o.kontroller);
+    $('notlar').innerHTML = o.notlar.map(([t, m]) => `<li><b>${kacis(t)}</b>${kacis(m)}</li>`).join('');
+  }
 
   const sahne = $('sahne'), perde = $('perde');
   const jar = kavanoz(o); perde.prepend(jar);
   let cerceve = null;
+  function yukle() {
+    if (html !== null) cerceve.srcdoc = window.Bulut.kutu(html); else cerceve.src = yol;
+  }
   function baslat() {
     if (cerceve) { cerceve.focus(); return; }
     cerceve = document.createElement('iframe');
     cerceve.title = o.ad + ' oyunu';
+    if (html !== null) cerceve.sandbox = 'allow-scripts allow-pointer-lock';
     cerceve.allow = 'fullscreen; autoplay';
     cerceve.addEventListener('load', () => { perde.hidden = true; cerceve.focus(); }, {once: true});
     $('oyna').textContent = 'Açılıyor…'; $('oyna').disabled = true;
-    cerceve.src = yol;
+    yukle();
     sahne.prepend(cerceve);
     perde.style.zIndex = 1;
     $('bastan').hidden = false;
@@ -36,7 +49,7 @@
   if (sorgu.get('oyna')) { jar.classList.add('acik'); baslat(); }
   addEventListener('pageshow', e => { if (e.persisted && cerceve) cerceve.focus(); });
   $('oyna').addEventListener('click', () => { jar.classList.add('acik'); baslat(); });
-  $('bastan').addEventListener('click', () => { cerceve.src = yol; cerceve.addEventListener('load', () => cerceve.focus(), {once: true}); });
+  $('bastan').addEventListener('click', () => { yukle(); cerceve.addEventListener('load', () => cerceve.focus(), {once: true}); });
 
   /* Gerçek tam ekran yoksa (iPhone) sahne pencereyi kaplar. */
   function buyut(a) {
