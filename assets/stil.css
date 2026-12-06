@@ -73,7 +73,7 @@ h1,h2,h3{text-wrap:balance}
 
 /* kavanoz */
 .kavanoz{position:relative;display:block;aspect-ratio:300/420;margin:0;max-width:430px}
-.kavanoz canvas{position:absolute;left:10.5%;width:79%;top:25.5%;height:70%;border-radius:17% 17% 13% 13%/13% 13% 9% 9%;touch-action:none;cursor:crosshair}
+.kavanoz canvas,.kavanoz .pencere{position:absolute;left:10.5%;width:79%;top:25.5%;height:70%;border-radius:17% 17% 13% 13%/13% 13% 9% 9%;touch-action:none;cursor:crosshair}
 .kavanoz svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .kapak{transform-origin:78% 18%;transform-box:view-box;transition:transform .5s cubic-bezier(.16,1,.3,1)}
 .kavanoz.acik .kapak{transform:translate(26px,-74px) rotate(24deg)}
@@ -196,3 +196,15 @@ h1,h2,h3{text-wrap:balance}
 
 #hakkinda .yapan{margin-top:10px}
 #hakkinda .kutu-not{margin-top:14px;font-size:14px;color:#46557a}
+
+/* kapak resmi: kavanozun camında ışıklı pencere */
+.kavanoz .pencere{overflow:hidden;box-shadow:inset 0 0 26px rgba(0,0,0,.55)}
+.pencere img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}
+.ilk .sahip,.ilk .kunye{animation:gir .5s cubic-bezier(.16,1,.3,1) both}
+@keyframes gir{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ilk .sahip,.ilk .kunye{animation:none}}
+.yon .mini{width:96px;height:96px;object-fit:cover;border-radius:8px;border:2px solid var(--mavi);float:right;margin:0 0 8px 12px}
+.yon .dosya-dugme{position:relative;overflow:hidden;cursor:pointer}
+.yon .dosya-dugme input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.buyuk-secim{display:grid;gap:10px;margin-bottom:8px}
+.buyuk-secim .eylem{margin:0}

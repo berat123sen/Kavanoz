@@ -16,7 +16,10 @@
     if (html.length < 200 || !/<(script|canvas|body|html)/i.test(html)) return ileti('Bu dosya bir oyuna benzemiyor. Tek dosyalık bir HTML oyunu seç.', 'hata');
     $('gonder').disabled = true; ileti('Gönderiliyor…', 'bilgi');
     try {
-      await window.Bulut.gonder({ad: $('ad').value.trim(), tur: $('tur').value.trim() || null, aciklama: $('aciklama').value.trim(), takma_ad: $('takma').value.trim(), html});
+      const kf = $('kapakDosya').files[0];
+      let kapak = null;
+      if (kf) { try { kapak = await window.Bulut.kucult(kf); } catch (err) { $('gonder').disabled = false; return ileti('Kapak resmi: ' + err.message, 'hata'); } }
+      await window.Bulut.gonder({ad: $('ad').value.trim(), tur: $('tur').value.trim() || null, aciklama: $('aciklama').value.trim(), takma_ad: $('takma').value.trim(), html, kapak_resmi: kapak});
       localStorage.setItem('kavanoz-son', Date.now());
       $('form').reset(); ileti('Oyunun gönderildi. Kavanoz\'un sahibi deneyip onaylarsa rafta görünür.', 'tamam');
     } catch (err) { ileti('Gönderilemedi: ' + err.message, 'hata'); }

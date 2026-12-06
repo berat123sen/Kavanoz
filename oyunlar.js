@@ -9,6 +9,7 @@ window.OYUNLAR = [
     cihaz: 'Bilgisayar ve telefon',
     kapak: '#c32f3c',
     isik: '#ffe066',
+    motif: 'bocek',
     nasil: [
       ['Uç', 'Işık, fareni ya da parmağını takip eder. Arkanda belli uzunlukta bir iz kalır.'],
       ['Düğüm at', 'İzini kendi üstünden geçirip halka yap. Halkanın içindeki düşmanlar yok olur.'],

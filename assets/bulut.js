@@ -20,7 +20,9 @@
     }
     return (r.headers.get('content-type') || '').includes('json') ? r.json() : null;
   }
-  const sec = 'id,ad,tur,aciklama,takma_ad,created_at';
+  const sec = 'id,ad,tur,aciklama,takma_ad,created_at,kapak_resmi';
+  const MOTIF = ['isik', 'kabarcik', 'yildiz'];
+  const JPEG = 'data:image/jpeg;base64,';
   const kimlik = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 
   /* Giren HTML'e küçük bir koruma eklenir: kapalı kutuda localStorage yoksa oyun çökmesin. */
@@ -34,13 +36,33 @@
 
   window.Bulut = {
     hazir, kutu,
-    haritala: r => ({id: 'b-' + r.id, ad: r.ad, tur: r.tur || 'Topluluk oyunu', ozet: r.aciklama, yapan: r.takma_ad, cihaz: '', kapak: RENK[kimlik(r.id) % RENK.length], isik: '#ffe066', bulut: true}),
-    onayli: () => istek(T + '?durum=eq.onayli&select=' + sec + '&order=created_at.desc&limit=60'),
+    haritala: r => ({id: 'b-' + r.id, ad: r.ad, tur: r.tur || 'Topluluk oyunu', ozet: r.aciklama, yapan: r.takma_ad, cihaz: '', kapak: RENK[kimlik(r.id) % RENK.length], isik: '#ffe066', bulut: true, zaman: r.created_at, motif: MOTIF[kimlik(r.id + 'm') % MOTIF.length], resim: r.kapak_resmi && r.kapak_resmi.startsWith(JPEG) ? r.kapak_resmi : null}),
+    onayli: () => istek(T + '?durum=eq.onayli&select=' + sec + '&order=created_at.desc&limit=40'),
     tek: async id => {
       if (!UUID.test(id)) return null;
       const l = await istek(T + '?id=eq.' + id + '&durum=eq.onayli&select=' + sec + ',html');
       return l[0] || null;
     },
+    ayar: async () => { try { const l = await istek('/rest/v1/site_ayari?anahtar=eq.one_cikan&select=deger'); return l[0] ? l[0].deger : ''; } catch (e) { return ''; } },
+    ayarYaz: (token, deger) => /^(|kement|[0-9a-f-]{36})$/i.test(deger) ? istek('/rest/v1/site_ayari?anahtar=eq.one_cikan', {yontem: 'PATCH', govde: {deger}, token, ek: {Prefer: 'return=minimal'}}) : Promise.reject(new Error('Geçersiz değer')),
+    kapakYaz: (token, id, resim) => UUID.test(id) && resim.startsWith(JPEG) ? istek(T + '?id=eq.' + id, {yontem: 'PATCH', govde: {kapak_resmi: resim}, token, ek: {Prefer: 'return=minimal'}}) : Promise.reject(new Error('Geçersiz kapak')),
+    /* Seçilen resmi küçültüp JPEG verisine çevirir (en çok ~58 KB). */
+    kucult: file => new Promise((coz, red) => {
+      const url = URL.createObjectURL(file), im = new Image();
+      im.onerror = () => { URL.revokeObjectURL(url); red(new Error('Resim açılamadı')); };
+      im.onload = () => {
+        URL.revokeObjectURL(url);
+        for (const [boy, kal] of [[360, .82], [360, .6], [300, .6], [240, .55], [200, .5]]) {
+          const k = Math.min(1, boy / Math.max(im.width, im.height)), c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+          const x = c.getContext('2d'); x.fillStyle = '#071012'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+          const d = c.toDataURL('image/jpeg', kal);
+          if (d.startsWith(JPEG) && d.length <= 78000) return coz(d);
+        }
+        red(new Error('Resim çok ayrıntılı, daha sade bir resim dene'));
+      };
+      im.src = url;
+    }),
     gonder: o => istek(T, {yontem: 'POST', govde: o, ek: {Prefer: 'return=minimal'}}),
     giris: async (eposta, sifre) => (await istek('/auth/v1/token?grant_type=password', {yontem: 'POST', govde: {email: eposta, password: sifre}})).access_token,
     liste: (token, durum) => istek(T + '?durum=eq.' + durum + '&select=' + sec + ',durum,boyut&order=created_at.desc&limit=40', {token}),

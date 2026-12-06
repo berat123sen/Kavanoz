@@ -43,3 +43,22 @@ create policy yonetici_guncelle on public.oyun_gonderileri for update to authent
 grant usage on schema public to anon, authenticated;
 grant select, insert on public.oyun_gonderileri to anon, authenticated;
 grant update on public.oyun_gonderileri to authenticated;
+
+-- Sonradan eklenenler: kapak resmi ve büyük kavanoz seçimi.
+alter table public.oyun_gonderileri
+  add column if not exists kapak_resmi text
+  check (kapak_resmi is null or (kapak_resmi like 'data:image/jpeg;base64,%' and char_length(kapak_resmi) <= 80000));
+
+create table if not exists public.site_ayari (
+  anahtar text primary key,
+  deger   text not null default '' check (deger = '' or deger = 'kement' or deger ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
+);
+insert into public.site_ayari (anahtar, deger) values ('one_cikan', '') on conflict do nothing;
+alter table public.site_ayari enable row level security;
+drop policy if exists ayar_oku on public.site_ayari;
+drop policy if exists ayar_guncelle on public.site_ayari;
+create policy ayar_oku on public.site_ayari for select to anon, authenticated using (true);
+create policy ayar_guncelle on public.site_ayari for update to authenticated
+  using (public.yonetici_mi()) with check (public.yonetici_mi());
+grant select on public.site_ayari to anon, authenticated;
+grant update on public.site_ayari to authenticated;

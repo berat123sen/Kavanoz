@@ -172,11 +172,60 @@
     olc(); iste();
   }
 
+  /* Kement dışındaki oyunların kavanozunda sakin, oyuna özel bir hareket durur. */
+  function hareket(kutu, cv, renk, tur) {
+    const c = cv.getContext('2d');
+    let w = 0, h = 0, t = Math.random() * 50, son = 0, kare = 0, gorunur = true, o = [];
+    function kur() {
+      const d = Math.min(2, devicePixelRatio || 1);
+      w = cv.clientWidth; h = cv.clientHeight; if (!w || !h) return;
+      cv.width = w * d; cv.height = h * d; c.setTransform(d, 0, 0, d, 0, 0);
+      o = Array.from({length: tur === 'yildiz' ? 26 : tur === 'kabarcik' ? 13 : 3}, (_, i) => ({a: Math.random(), b: Math.random(), f: Math.random() * 6.3, r: .4 + Math.random() * .6, i}));
+      ciz(0);
+    }
+    function ciz(dt) {
+      c.clearRect(0, 0, w, h);
+      const g = c.createRadialGradient(w / 2, h * .55, 0, w / 2, h * .55, w * .75);
+      g.addColorStop(0, renk + '38'); g.addColorStop(1, renk + '00'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+      if (tur === 'isik') o.forEach(p => {
+        const x = w / 2 + Math.cos(t * (.5 + p.i * .23) + p.f) * w * (.2 + p.i * .07), y = h * .45 + Math.sin(t * (.7 + p.i * .19) + p.f) * h * (.18 + p.i * .03);
+        const k = c.createRadialGradient(x, y, 0, x, y, w * .2); k.addColorStop(0, '#fff6c8'); k.addColorStop(.18, renk); k.addColorStop(1, renk + '00');
+        c.fillStyle = k; c.beginPath(); c.arc(x, y, w * .2, 0, 7); c.fill();
+      });
+      if (tur === 'kabarcik') o.forEach(p => {
+        const y = h * (1.05 - ((p.a + t * .05 * (.6 + p.r)) % 1.1)), x = w * (.12 + p.b * .76) + Math.sin(t * 1.3 + p.f) * w * .04, r = w * (.02 + p.r * .035);
+        c.strokeStyle = 'rgba(226,250,244,.75)'; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke();
+        c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(x - r * .35, y - r * .35, r * .22, 0, 7); c.fill();
+      });
+      if (tur === 'yildiz') o.forEach(p => {
+        const x = w * (.08 + p.a * .84), y = h * (.06 + p.b * .8), s = .5 + .5 * Math.sin(t * (1 + p.r * 1.4) + p.f), r = w * (.008 + p.r * .014) * (.5 + s);
+        c.fillStyle = 'rgba(255,248,214,' + (.35 + s * .6) + ')'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+        if (p.r > .8) { c.strokeStyle = 'rgba(255,248,214,' + s * .6 + ')'; c.lineWidth = 1; c.beginPath(); c.moveTo(x - r * 3, y); c.lineTo(x + r * 3, y); c.moveTo(x, y - r * 3); c.lineTo(x, y + r * 3); c.stroke(); }
+      });
+    }
+    function adim(simdi) {
+      kare = 0; if (!gorunur || az.matches) return;
+      const dt = Math.min(.05, (simdi - son) / 1000 || .016); son = simdi; t += dt; ciz(dt); iste();
+    }
+    function iste() { if (!kare && gorunur && !az.matches) kare = requestAnimationFrame(adim); }
+    new ResizeObserver(kur).observe(cv);
+    new IntersectionObserver(g => { gorunur = g[0].isIntersecting; son = performance.now(); iste(); }).observe(kutu);
+    az.addEventListener('change', () => { kur(); iste(); });
+    kur(); iste();
+  }
+
   function kavanoz(oyun) {
     const el = document.createElement('div');
     el.className = 'kavanoz' + (oyun ? '' : ' bos');
-    el.innerHTML = (oyun ? '<canvas aria-hidden="true"></canvas>' : '') + svg(oyun || {bos: true});
-    if (oyun) queueMicrotask(() => bocek(el, el.querySelector('canvas'), oyun.isik || '#ffe066'));
+    let ic = '';
+    if (oyun && !oyun.resim) ic = '<canvas aria-hidden="true"></canvas>';
+    if (oyun && oyun.resim) ic = '<div class="pencere"><img alt="" decoding="async"></div>';
+    el.innerHTML = ic + svg(oyun || {bos: true});
+    if (oyun && oyun.resim) { const im = el.querySelector('img'); if (oyun.resim.startsWith('data:image/jpeg;base64,')) im.src = oyun.resim; }
+    else if (oyun) queueMicrotask(() => {
+      const cv = el.querySelector('canvas'), renk = oyun.isik || '#ffe066';
+      if (oyun.motif && oyun.motif !== 'bocek') hareket(el, cv, renk, oyun.motif); else bocek(el, cv, renk);
+    });
     return el;
   }
   window.Kavanoz = {kavanoz, kacis, az};
